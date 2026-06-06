@@ -1,4 +1,4 @@
-# Scorbot Gazebo Simulation for ROS 2 Jazzy
+# Scorbot Simulator using Gazebo Harmonic and ROS 2 Jazzy
 
 A complete simulation environment of the Scorbot robotic manipulator using ROS 2 Jazzy, Gazebo Harmonic, and ros2_control.
 
@@ -18,7 +18,7 @@ The project includes:
 
 ## Overview
 
-The objective of this project is to validate the kinematic performance of the Scorbot manipulator in simulation by comparing:
+The objective of this project is to evaluate the tracking performance of a Scorbot manipulator in simulation by comparing:
 
 - Desired Cartesian trajectory.
 - Real Cartesian trajectory.
@@ -115,11 +115,21 @@ scorbot_gazebo/
 
 ---
 
+## Build and Source the Workspace
+
+Before launching the simulation, build and source the workspace:
+
+```bash
+cd ~/ros2_ws
+colcon build --packages-select scorbot_description scorbot_gazebo
+source install/setup.bash
+```
+
+---
+
 # Running the Simulation
 
-## Step 1 – Launch Gazebo
-
-Open a terminal:
+## Terminal 1 – Launch Gazebo
 
 ```bash
 cd ~/ros2_ws
@@ -128,60 +138,17 @@ source install/setup.bash
 ros2 launch scorbot_gazebo gazebo.launch.py
 ```
 
-Expected result:
+This launches:
 
-- Gazebo starts.
-- The Scorbot robot appears in the world.
-- Controllers are automatically loaded.
-
----
-
-## Step 2 – Verify Controllers
-
-Open another terminal:
-
-```bash
-cd ~/ros2_ws
-source install/setup.bash
-
-ros2 control list_controllers
-```
-
-Expected output:
-
-```text
-joint_state_broadcaster   active
-scorbot_arm_controller    active
-```
+- Gazebo Harmonic
+- Robot State Publisher
+- ros2_control
+- Joint State Broadcaster
+- Joint Trajectory Controller
 
 ---
 
-## Step 3 – Verify Initial Joint Configuration
-
-Check the current robot configuration:
-
-```bash
-ros2 topic echo /joint_states --once
-```
-
-Example:
-
-```text
-position:
-- 0.0
-- -0.35
-- 0.65
-- -0.3
-- 1.57
-```
-
-These values correspond to the initial configuration defined in the URDF.
-
----
-
-## Step 4 – Start the Cartesian Trajectory Generator
-
-Open a new terminal:
+## Terminal 2 – Cartesian Trajectory Generator
 
 ```bash
 cd ~/ros2_ws
@@ -190,23 +157,15 @@ source install/setup.bash
 ros2 run scorbot_gazebo scorbot_trajectory_publisher.py
 ```
 
-This node publishes:
+Publishes the desired Cartesian trajectory:
 
 ```text
 /scorbot/desired_pose
 ```
 
-containing:
-
-```text
-[x, y, z, delta]
-```
-
 ---
 
-## Step 5 – Start the Inverse Kinematics Node
-
-Open another terminal:
+## Terminal 3 – Inverse Kinematics
 
 ```bash
 cd ~/ros2_ws
@@ -215,11 +174,7 @@ source install/setup.bash
 ros2 run scorbot_gazebo scorbot_ik_publisher.py
 ```
 
-This node:
-
-1. Receives the Cartesian pose.
-2. Computes inverse kinematics.
-3. Sends joint references to:
+Computes the inverse kinematics and sends joint references to:
 
 ```text
 /scorbot_arm_controller/joint_trajectory
@@ -227,9 +182,7 @@ This node:
 
 ---
 
-## Step 6 – Monitor Joint Tracking Error
-
-Open another terminal:
+## Terminal 4 – Joint Error Monitor
 
 ```bash
 cd ~/ros2_ws
@@ -238,26 +191,22 @@ source install/setup.bash
 ros2 run scorbot_gazebo scorbot_joint_error_monitor.py
 ```
 
-Example output:
+Displays:
 
 ```text
-Error articular:
-j1=-0.005
-j2=-0.016
-j3=0.002
-j4=0.005
-j5=0.000
-
-||e||=0.018
+j1
+j2
+j3
+j4
+j5
+||e||
 ```
 
-The Euclidean norm represents the overall joint tracking error.
+for real-time joint tracking validation.
 
 ---
 
-## Step 7 – Log Cartesian Tracking Data
-
-Open another terminal:
+## Terminal 5 – Cartesian Tracking Logger
 
 ```bash
 cd ~/ros2_ws
@@ -266,27 +215,15 @@ source install/setup.bash
 ros2 run scorbot_gazebo cartesian_tracking_logger.py
 ```
 
-A CSV file is generated:
+Logs the desired and real Cartesian trajectories into:
 
 ```text
 ~/ros2_ws/scorbot_tracking.csv
 ```
 
-The file contains:
-
-```text
-time,
-desired_y,
-desired_z,
-real_y,
-real_z
-```
-
 ---
 
-## Step 8 – Plot Cartesian Tracking
-
-Open another terminal:
+## Terminal 6 – Cartesian Tracking Plotter
 
 ```bash
 cd ~/ros2_ws
@@ -295,83 +232,59 @@ source install/setup.bash
 MPLBACKEND=TkAgg ros2 run scorbot_gazebo cartesian_tracking_plotter.py
 ```
 
-The plot compares:
-
-- Desired trajectory.
-- Real trajectory.
-
-allowing visual evaluation of tracking performance.
+Displays the desired and real end-effector trajectories in real time.
 
 ---
 
-# Useful ROS Commands
+# Validation
 
-## Available Topics
-
-```bash
-ros2 topic list
-```
-
----
-
-## Desired Cartesian Pose
-
-```bash
-ros2 topic echo /scorbot/desired_pose
-```
-
----
-
-## Joint Trajectory Commands
-
-```bash
-ros2 topic echo /scorbot_arm_controller/joint_trajectory
-```
-
----
-
-## Joint States
-
-```bash
-ros2 topic echo /joint_states
-```
-
----
-
-## Controller Status
+Verify that controllers are active:
 
 ```bash
 ros2 control list_controllers
 ```
 
----
+Expected output:
 
-## Hardware Interfaces
-
-```bash
-ros2 control list_hardware_interfaces
+```text
+joint_state_broadcaster active
+scorbot_arm_controller active
 ```
 
----
+Verify the initial joint configuration:
 
-# Validation Procedure
+```bash
+ros2 topic echo /joint_states --once
+```
 
-The following validation sequence is recommended:
+Expected output:
 
-1. Launch Gazebo.
-2. Verify controllers are active.
-3. Verify initial joint configuration.
-4. Start trajectory generator.
-5. Start inverse kinematics node.
-6. Monitor joint errors.
-7. Log Cartesian data.
-8. Visualize Cartesian tracking.
+```text
+position:
+- 0.0
+- -0.35
+- 0.65
+- -0.30
+- 1.57
+```
 
-Performance is evaluated by:
+Verify the desired Cartesian trajectory:
 
-- Joint-space tracking error.
-- Cartesian tracking error.
-- Similarity between desired and real trajectories.
+```bash
+ros2 topic echo /scorbot/desired_pose
+```
+
+Verify the inverse kinematics output:
+
+```bash
+ros2 topic echo /scorbot_arm_controller/joint_trajectory
+```
+
+Verify that the tracking file was generated:
+
+```bash
+ls ~/ros2_ws/scorbot_tracking.csv
+```
 
 ---
 
@@ -379,32 +292,37 @@ Performance is evaluated by:
 
 ✔ URDF-based Scorbot model
 
-✔ Gazebo Harmonic integration
+✔ Gazebo Harmonic simulation environment
+
+✔ ROS 2 Jazzy integration
 
 ✔ ros2_control support
 
 ✔ Joint trajectory controller
 
-✔ Cartesian lemniscate generator
+✔ Configurable initial joint configuration
 
-✔ Analytical inverse kinematics
+✔ Cartesian lemniscate trajectory generator
+
+✔ Analytical inverse kinematics solver
 
 ✔ Joint-space error monitoring
 
-✔ Cartesian trajectory logging
+✔ Cartesian tracking logger
 
-✔ Real-time Cartesian visualization
+✔ CSV-based trajectory recording
 
-✔ Configurable initial robot posture
+✔ Real-time Cartesian trajectory visualization
+
+✔ End-effector tracking validation
 
 ---
 
 # Author
 
-Mitchell Angel Gómez Ortega
+Dr. Mitchell Angel Gómez Ortega
 
-Doctoral Research Project
+Universidad Politécnica de Pachuca (UPP)
 
-Robotics Education and ROS 2 Based Simulation Environments
+Doctoral Research Project on Robotics Education and ROS 2-Based Simulation Environments
 
-Centro de Bachillerato Tecnológico No. 2 Bicentenario
