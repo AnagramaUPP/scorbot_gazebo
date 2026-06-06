@@ -1,4 +1,5 @@
 # Scorbot Simulator using Gazebo Harmonic and ROS 2 Jazzy
+<img width="1888" height="1048" alt="image" src="https://github.com/user-attachments/assets/2a46f4d3-b691-4329-ae5f-1225330670bd" />
 
 A complete simulation environment of the Scorbot robotic manipulator using ROS 2 Jazzy, Gazebo Harmonic, and ros2_control.
 
