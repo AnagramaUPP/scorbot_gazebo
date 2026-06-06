@@ -324,5 +324,3 @@ Dr. Mitchell Angel Gómez Ortega
 
 Universidad Politécnica de Pachuca (UPP)
 
-Doctoral Research Project on Robotics Education and ROS 2-Based Simulation Environments
-
